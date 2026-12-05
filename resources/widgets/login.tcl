@@ -24,18 +24,15 @@ set num_users_online [lc_numeric [whos_online::num_users]]
 set whos_online_url "[subsite::get_element -element url]shared/whos-online"
 
 if {!$user_id} {
-    #
-    # If the current form is the login form, remove the password for
-    # security reasons.
-    #
-    set f [ns_getform]
-    if {[ns_set get $f form:id] eq "login"} {
-        ns_set delkey $f password
+    set return_url ""
+    if {[ns_conn method] in {GET HEAD}} {
+        # Keep navigation state from safe requests while leaving submitted
+        # form data out of the login and registration links.
+        set return_url [ad_return_url -exclude {password password_1 password_2 __csrf_token}]
     }
-    set return_url [ad_return_url]
     set login_p 0
-    set login_url [export_vars -base /register/ return_url]
-    set register_url [export_vars -base /register/user-new return_url]
+    set login_url [export_vars -base /register/ -no_empty return_url]
+    set register_url [export_vars -base /register/user-new -no_empty return_url]
 } else {
     # set return_url [ad_return_url]
     set login_p 1
